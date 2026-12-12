@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Apercu sprites et niveaux - Mistral Android</title>
+<style>
+  body { background: #111; margin: 0; }
+  canvas { image-rendering: pixelated; display: block; margin: 10px auto; background: #000; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="sprites.js"></script>
+<script src="levels.js"></script>
+<script>
+const cv = document.getElementById("c");
+const ctx = cv.getContext("2d");
+ctx.imageSmoothingEnabled = false;
+const S = 4;
+const sheetH = 16 * 8 * S / 2;
+cv.width = 320;
+cv.height = 140 + LEVELS.length * 200;
+function px(x, y, c) { ctx.fillStyle = PAL[c]; ctx.fillRect(x, y, 1, 1); }
+function drawSprite(rows, x, y, s) {
+  for (let j = 0; j < rows.length; j++)
+    for (let i = 0; i < rows[j].length; i++) {
+      const ch = rows[j][i];
+      if (ch !== " ") { ctx.fillStyle = PAL[parseInt(ch, 10)]; ctx.fillRect(x + i * s, y + j * s, s, s); }
+    }
+}
+ctx.fillStyle = PAL[0]; ctx.fillRect(0, 0, cv.width, cv.height);
+let ox = 10;
+const row1 = [SPR.player1, SPR.player2, SPR.enemy1, SPR.enemy2];
+for (const sp of row1) { drawSprite(sp, ox, 10, S); ox += (sp[0].length + 2) * S; }
+ox = 10;
+const row2 = [SPR.brick, SPR.cell, SPR.portal];
+for (const sp of row2) { drawSprite(sp, ox, 10 + 16 * S + 10, S); ox += (sp[0].length + 2) * S; }
+LEVELS.forEach((g, n) => {
+  const oy = 140 + n * 200;
+  for (let ty = 0; ty < 25; ty++)
+    for (let tx = 0; tx < 40; tx++) {
+      const ch = g[ty][tx];
+      const x = tx * 8, y = oy + ty * 8;
+      if (ch === "#") drawSprite(SPR.brick, x, y, 1);
+      else if (ch === "o") drawSprite(SPR.cell, x, y, 1);
+      else if (ch === "X") drawSprite(SPR.portal, x, y, 1);
+      else if (ch === "S") { ctx.fillStyle = PAL[1]; ctx.fillRect(x, y, 8, 8); }
+      else if (ch === "E") drawSprite(SPR.enemy1, x, y, 1);
+    }
+});
+</script>
+</body>
+</html>
